@@ -42,7 +42,7 @@ def score_article(title: str, text: str) -> NewsAnalysis:
     # Initialize the model with the system instructions
     # We use gemini-1.5-flash as it is extremely fast and highly cost-effective for bulk processing
     model = genai.GenerativeModel(
-        model_name="gemini-1.5-flash",
+        model_name="gemini-flash-latest",
         system_instruction=system_instruction
     )
 
@@ -62,10 +62,11 @@ def score_article(title: str, text: str) -> NewsAnalysis:
 if __name__ == "__main__":
     # Fetch the data
     article = get_article_data()
+
+    print("AVAILABLE KEYS:", article.keys())
     
     print("-" * 50)
     print(f"HEADLINE: {article['title']}")
-    print(f"PUBLISHED: {article['published_date']}")
     print("-" * 50)
     
     # Score the data
