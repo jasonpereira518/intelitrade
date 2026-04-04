@@ -1,0 +1,12 @@
+name: intelitrade
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pydantic
+  - python-dotenv
+  - pip
+  - pip:
+    - google-generativeai
+    - datasets
