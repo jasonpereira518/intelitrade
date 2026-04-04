@@ -11,7 +11,7 @@ This is a standalone prototype for Intelitrade, an AI-powered market terminal. T
 
 **1. Clone or initialize the repository**
 
-Ensure you are in the project root directory where your `intelitrade.yml` and `test_scorer.py` files are located.
+Ensure you are in the project root directory where your `intelitrade.yml` and `testllm.py` files are located.
 
 **2. Build the Conda Environment**
 
@@ -34,5 +34,5 @@ Create a `.env` file in the root directory and add your Gemini API key:
 
 With your `intelitrade` environment activated, execute the testing script:
 ```bash
-python test_scorer.py
+python testllm.py
 ```
