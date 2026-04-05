@@ -10,3 +10,10 @@ dependencies:
   - pip:
     - google-generativeai
     - datasets
+    - fastapi
+    - "uvicorn[standard]"
+    - "sqlalchemy[asyncio]"
+    - asyncpg
+    - alembic
+    - pydantic-settings
+    - httpx

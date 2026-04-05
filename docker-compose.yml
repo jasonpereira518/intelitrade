@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: intelitrade
+      POSTGRES_PASSWORD: intelitrade_dev
+      POSTGRES_DB: intelitrade
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U intelitrade -d intelitrade"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://intelitrade:intelitrade_dev@postgres:5432/intelitrade
+    volumes:
+      - ./backend:/app
+
+volumes:
+  postgres_data:
