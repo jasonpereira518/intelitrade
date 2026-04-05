@@ -27,6 +27,7 @@ async def process_article(
     author: str | None = None,
     published_at: datetime | None = None,
     metadata: dict | None = None,
+    source_credibility: float = 0.7,
 ) -> dict:
     """
     Full pipeline: dedup check → save article → LLM analysis →
@@ -48,6 +49,7 @@ async def process_article(
                 confidence=existing_score.confidence or 0.5,
                 event_type=event_type,
                 recency_hours=_recency_hours(existing_article.published_at),
+                source_credibility=source_credibility,
             )
             return {
                 "article_id": str(existing_article.id),
@@ -88,6 +90,7 @@ async def process_article(
         confidence=llm_analysis["confidence"],
         event_type=llm_analysis["event_type"],
         recency_hours=_recency_hours(published_at),
+        source_credibility=source_credibility,
     )
 
     # 6. Persist sentiment score
