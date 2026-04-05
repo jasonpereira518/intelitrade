@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     TWILIO_ACCOUNT_SID: Optional[str] = None
     TWILIO_AUTH_TOKEN: Optional[str] = None
     SENDGRID_API_KEY: Optional[str] = None
+    PLAID_CLIENT_ID: Optional[str] = None
+    PLAID_SECRET: Optional[str] = None
+    PLAID_ENV: str = "sandbox"
     ENVIRONMENT: str = "development"
 
     model_config = {"env_file": ".env", "extra": "ignore"}

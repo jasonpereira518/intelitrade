@@ -10,6 +10,7 @@ from config import settings
 from database import AsyncSessionLocal, engine
 from routers import analyze
 from routers.news import router as news_router
+from routers.portfolio import router as portfolio_router
 from routers.social import router as social_router
 from services.news_ingestion import run_scheduled_ingestion
 from services.social import process_social_signals
@@ -80,6 +81,7 @@ app.add_middleware(
 app.include_router(analyze.router)
 app.include_router(news_router)
 app.include_router(social_router)
+app.include_router(portfolio_router)
 
 
 @app.get("/health")
