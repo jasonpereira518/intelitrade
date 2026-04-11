@@ -9,7 +9,9 @@ class Settings(BaseSettings):
     TWITTER_BEARER_TOKEN: Optional[str] = None
     TWILIO_ACCOUNT_SID: Optional[str] = None
     TWILIO_AUTH_TOKEN: Optional[str] = None
+    TWILIO_FROM_NUMBER: Optional[str] = None
     SENDGRID_API_KEY: Optional[str] = None
+    SENDGRID_FROM_EMAIL: str = "alerts@intelitrade.com"
     PLAID_CLIENT_ID: Optional[str] = None
     PLAID_SECRET: Optional[str] = None
     PLAID_ENV: str = "sandbox"

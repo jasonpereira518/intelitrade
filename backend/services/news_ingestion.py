@@ -109,6 +109,15 @@ async def run_scheduled_ingestion(interval_minutes: int = 30) -> None:
                 f"high_urgency={high}"
                 + (f", CRITICAL/HIGH ALERTS: {high}" if high > 0 else "")
             )
+
+            if high > 0:
+                logger.info(f"Triggered alert check: {high} high-urgency articles found")
+                try:
+                    from services.notifications.dispatcher import check_and_send_alerts
+                    async with AsyncSessionLocal() as alert_db:
+                        await check_and_send_alerts(alert_db, "test-user")
+                except Exception as alert_exc:
+                    logger.warning(f"Alert check failed (non-fatal): {alert_exc}")
         except asyncio.CancelledError:
             logger.info("Scheduled ingestion task cancelled — shutting down")
             raise

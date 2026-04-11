@@ -9,6 +9,9 @@ from sqlalchemy import text
 from config import settings
 from database import AsyncSessionLocal, engine
 from routers import analyze
+from routers.alerts import router as alerts_router
+from routers.coach import router as coach_router
+from routers.impact import router as impact_router
 from routers.news import router as news_router
 from routers.portfolio import router as portfolio_router
 from routers.social import router as social_router
@@ -82,6 +85,9 @@ app.include_router(analyze.router)
 app.include_router(news_router)
 app.include_router(social_router)
 app.include_router(portfolio_router)
+app.include_router(impact_router)
+app.include_router(alerts_router, prefix="/alerts", tags=["alerts"])
+app.include_router(coach_router, prefix="/coach", tags=["coach"])
 
 
 @app.get("/health")

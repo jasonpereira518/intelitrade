@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand colours */
+  --color-navy-950: #0a0e1a;
+  --color-navy-900: #111827;
+  --color-navy-800: #1a2236;
+  --color-navy-700: #243041;
+  --color-navy-600: #2d3e55;
+  --color-surface: #141d2e;
+  --color-surface-2: #1e293b;
+  --color-border: #1e2d42;
+
+  --color-bullish: #22c55e;
+  --color-bearish: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+
+  /* Fonts */
+  --font-sans: var(--font-inter, "Inter", system-ui, sans-serif);
+  --font-mono: var(--font-jetbrains, "JetBrains Mono", "Courier New", monospace);
+}
+
+:root {
+  --background: #0a0e1a;
+  --foreground: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2d3e55;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4f6a;
+}
+
+/* Monospace numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Flash animation for new alerts */
+@keyframes flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.flash {
+  animation: flash 0.5s ease-in-out 3;
+}
