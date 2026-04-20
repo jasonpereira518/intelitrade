@@ -18,22 +18,56 @@ const USER_ID = 'test-user';
 async function get<T>(path: string, params?: Record<string, string | number>): Promise<T> {
   const url = new URL(`${BASE}${path}`);
   if (params) {
-    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+    });
   }
-  const res = await fetch(url.toString(), { cache: 'no-store' });
-  if (!res.ok) throw new Error(`GET ${path} → ${res.status}`);
-  return res.json() as Promise<T>;
+  try {
+    const res = await fetch(url.toString(), { cache: 'no-store' });
+    if (!res.ok) throw new Error(`GET ${path} → ${res.status} ${res.statusText}`);
+    return res.json() as Promise<T>;
+  } catch (err) {
+    if (err instanceof TypeError && err.message.includes('fetch')) {
+      throw new Error(`Cannot reach backend at ${BASE}. Is it running? (${path})`);
+    }
+    throw err;
+  }
 }
 
 async function post<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    cache: 'no-store',
-  });
-  if (!res.ok) throw new Error(`POST ${path} → ${res.status}`);
-  return res.json() as Promise<T>;
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`POST ${path} → ${res.status} ${res.statusText}`);
+    return res.json() as Promise<T>;
+  } catch (err) {
+    if (err instanceof TypeError && err.message.includes('fetch')) {
+      throw new Error(`Cannot reach backend at ${BASE}. Is it running? (${path})`);
+    }
+    throw err;
+  }
+}
+
+async function put<T>(path: string, body?: unknown): Promise<T> {
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`PUT ${path} → ${res.status} ${res.statusText}`);
+    return res.json() as Promise<T>;
+  } catch (err) {
+    if (err instanceof TypeError && err.message.includes('fetch')) {
+      throw new Error(`Cannot reach backend at ${BASE}. Is it running? (${path})`);
+    }
+    throw err;
+  }
 }
 
 async function del<T>(path: string, params?: Record<string, string>): Promise<T> {
@@ -41,9 +75,16 @@ async function del<T>(path: string, params?: Record<string, string>): Promise<T>
   if (params) {
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
   }
-  const res = await fetch(url.toString(), { method: 'DELETE', cache: 'no-store' });
-  if (!res.ok) throw new Error(`DELETE ${path} → ${res.status}`);
-  return res.json() as Promise<T>;
+  try {
+    const res = await fetch(url.toString(), { method: 'DELETE', cache: 'no-store' });
+    if (!res.ok) throw new Error(`DELETE ${path} → ${res.status} ${res.statusText}`);
+    return res.json() as Promise<T>;
+  } catch (err) {
+    if (err instanceof TypeError && err.message.includes('fetch')) {
+      throw new Error(`Cannot reach backend at ${BASE}. Is it running? (${path})`);
+    }
+    throw err;
+  }
 }
 
 // ─── Health ───────────────────────────────────────────────────────────────────
@@ -99,6 +140,9 @@ export const getSocialSignals = (limit = 20, minVirality?: number) =>
     ...(minVirality !== undefined ? { min_virality: minVirality } : {}),
   });
 
+export const triggerSocialFetch = () =>
+  post<Record<string, unknown>>('/social/fetch');
+
 // ─── Alerts ───────────────────────────────────────────────────────────────────
 
 export const getAlertHistory = (limit = 50) =>
@@ -126,3 +170,34 @@ export const clearCoachHistory = () =>
 
 export const getSuggestedQuestions = () =>
   get<SuggestedQuestions>('/coach/suggested-questions', { user_id: USER_ID });
+
+// ─── News Sources ─────────────────────────────────────────────────────────────
+
+export interface NewsSource {
+  name: string;
+  type: string;
+  status: string;
+  requires_key: boolean;
+  key_env_var?: string;
+  articles_in_db: number;
+  last_fetch?: string | null;
+}
+
+export const getNewsSources = () =>
+  get<{ sources: NewsSource[] }>('/news/sources');
+
+// ─── Alert Preferences ───────────────────────────────────────────────────────
+
+export interface AlertPreferences {
+  alert_threshold?: string;
+  channels?: string[];
+  quiet_hours_start?: number;
+  quiet_hours_end?: number;
+  cooldown_minutes?: number;
+}
+
+export const updateAlertPreferences = (prefs: AlertPreferences) =>
+  put<{ user_id: string; preferences: AlertPreferences }>('/alerts/preferences', {
+    user_id: USER_ID,
+    ...prefs,
+  });
